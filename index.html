@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Цена за КГ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2318181b'/><text x='50' y='68' font-size='58' text-anchor='middle'>⚖️</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2318181b'/><text x='50' y='68' font-size='58' text-anchor='middle'>⚖️</text></svg>">
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;padding:14px;background:#f2f4f8;color:#1c1e21}
+.container{max-width:480px;margin:0 auto}
+.tabs{display:flex;background:#e1e5eb;border-radius:12px;padding:4px;margin-bottom:12px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;border:none;background:transparent;color:#555}
+.tab.active{background:#fff;color:#0066ff;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.04);border:2px solid transparent}
+.card.winner{border-color:#28a745;background:#f6fff8}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card-title{font-weight:700;font-size:15px;color:#333}
+.badge{background:#28a745;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;display:none}
+.card.winner .badge{display:inline-block}
+.result-box{background:#fef9c3;padding:10px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border:1px solid #fde047}
+.card.winner .result-box{background:#e3f7e8;border-color:#86efac}
+.result-label{font-size:14px;font-weight:600;color:#444}
+.result-right{text-align:right}
+.compare-mini{font-size:11px;font-weight:700;color:#64748b;background:rgba(255,255,255,.85);padding:2px 7px;border-radius:6px;margin-bottom:3px;display:none;border:1px solid rgba(0,0,0,.06)}
+.result-value{font-size:24px;font-weight:800;color:#d97706;line-height:1.1}
+.card.winner .result-value{color:#28a745}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.preset-btn{background:#f3e8ff;color:#9333ea;border:none;border-radius:8px;padding:9px 8px;font-size:13px;font-weight:700;cursor:pointer;flex:1 0 18%}
+.preset-btn:active{background:#9333ea;color:#fff}
+.inputs{display:flex;flex-direction:column;gap:10px}
+.input-group label{display:block;font-size:13px;font-weight:700;margin-bottom:4px;text-align:center}
+.weight-group label{color:#9333ea}
+.price-group label{color:#d97706}
+.stepper-box{display:flex;align-items:center;border:1.5px solid #dce1e8;border-radius:12px;overflow:hidden;background:#fff}
+.weight-group .stepper-box{border-color:#e9d5ff}
+.weight-group .stepper-box:focus-within{border-color:#9333ea}
+.price-group .stepper-box{border-color:#fde68a}
+.price-group .stepper-box:focus-within{border-color:#d97706}
+.step-btn{width:30%;height:48px;border:none;font-size:24px;font-weight:700;cursor:pointer;flex-shrink:0}
+.weight-group .step-btn{background:#faf5ff;color:#9333ea}
+.weight-group .step-btn:active{background:#e9d5ff}
+.price-group .step-btn{background:#fefce8;color:#d97706}
+.price-group .step-btn:active{background:#fde68a}
+.stepper-box input{width:100%;height:48px;padding:4px;font-size:20px;font-weight:800;border:none;outline:none;text-align:center;background:transparent;min-width:0}
+.weight-group input,.weight-group input::placeholder{color:#9333ea}
+.price-group input,.price-group input::placeholder{color:#d97706}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.step-selector{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.step-label{font-size:14px;font-weight:600;color:#555}
+.step-options{display:flex;gap:6px}
+.step-opt{padding:7px 15px;border-radius:8px;border:1.5px solid #dce1e8;background:#fff;font-weight:700;font-size:14px;color:#555;cursor:pointer}
+.step-opt.active{background:#0066ff;color:#fff;border-color:#0066ff}
+.clear-btn{width:100%;padding:13px;background:#fff;border:1.5px solid #dce1e8;border-radius:12px;color:#666;font-weight:600;font-size:15px;cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('single',this)">Один товар</button>
+    <button class="tab" onclick="setMode('compare',this)">Сравнить 2 товара</button>
+  </div>
+  <div class="card" id="card1">
+    <div class="card-header"><span class="card-title" id="title1">Расчет цены за 1 кг</span><span class="badge">Выгоднее!</span></div>
+    <div class="result-box"><span class="result-label">Цена за 1 кг:</span><div class="result-right"><div class="compare-mini" id="mini1"></div><div class="result-value" id="res1">0 ₽</div></div></div>
+    <div class="presets" id="presets1"></div>
+    <div class="inputs">
+      <div class="input-group weight-group"><label>Вес (г)</label><div class="stepper-box"><button class="step-btn" onclick="changeVal('weight1',-1)">−</button><input type="number" id="weight1" inputmode="numeric" placeholder="0" enterkeyhint="done" oninput="calculate()" onkeydown="if(event.key==='Enter')this.blur()"><button class="step-btn" onclick="changeVal('weight1',1)">+</button></div></div>
+      <div class="input-group price-group"><label>Цена (₽)</label><div class="stepper-box"><button class="step-btn" onclick="changeVal('price1',-1)">−</button><input type="number" id="price1" inputmode="decimal" placeholder="0" enterkeyhint="done" oninput="calculate()" onkeydown="if(event.key==='Enter')this.blur()"><button class="step-btn" onclick="changeVal('price1',1)">+</button></div></div>
+    </div>
+  </div>
+  <div class="card hidden" id="card2">
+    <div class="card-header"><span class="card-title">Товар 2</span><span class="badge">Выгоднее!</span></div>
+    <div class="result-box"><span class="result-label">Цена за 1 кг:</span><div class="result-right"><div class="compare-mini" id="mini2"></div><div class="result-value" id="res2">0 ₽</div></div></div>
+    <div class="presets" id="presets2"></div>
+    <div class="inputs">
+      <div class="input-group weight-group"><label>Вес (г)</label><div class="stepper-box"><button class="step-btn" onclick="changeVal('weight2',-1)">−</button><input type="number" id="weight2" inputmode="numeric" placeholder="0" enterkeyhint="done" oninput="calculate()" onkeydown="if(event.key==='Enter')this.blur()"><button class="step-btn" onclick="changeVal('weight2',1)">+</button></div></div>
+      <div class="input-group price-group"><label>Цена (₽)</label><div class="stepper-box"><button class="step-btn" onclick="changeVal('price2',-1)">−</button><input type="number" id="price2" inputmode="decimal" placeholder="0" enterkeyhint="done" oninput="calculate()" onkeydown="if(event.key==='Enter')this.blur()"><button class="step-btn" onclick="changeVal('price2',1)">+</button></div></div>
+    </div>
+  </div>
+  <div class="step-selector">
+    <span class="step-label">Шаг для «−» и «+»:</span>
+    <div class="step-options"><button class="step-opt" onclick="setStep(1,this)">1</button><button class="step-opt" onclick="setStep(5,this)">5</button><button class="step-opt active" onclick="setStep(10,this)">10</button></div>
+  </div>
+  <button class="clear-btn" onclick="clearAll()">Очистить всё</button>
+</div>
+<script>
+const weights=new Array(50,100,150,200,250,300,350,450,500,600,700,800,900);
+let isCompare=false,currentStep=10;
+function setStep(v,b){currentStep=v;document.querySelectorAll('.step-opt').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function changeVal(id,d){const e=document.getElementById(id);let n=(parseFloat(e.value)||0)+(d*currentStep);if(n<0)n=0;e.value=n===0?'':Math.round(n*100)/100;calculate()}
+function renderPresets(){new Array(1,2).forEach(n=>{const c=document.getElementById('presets'+n);c.innerHTML='';weights.forEach(w=>{const b=document.createElement('button');b.className='preset-btn';b.textContent=w+' г';b.onclick=()=>{document.getElementById('weight'+n).value=w;calculate()};c.appendChild(b)})})}
+function setMode(m,t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');isCompare=(m==='compare');document.getElementById('card2').classList.toggle('hidden',!isCompare);document.getElementById('title1').textContent=isCompare?'Товар 1':'Расчет цены за 1 кг';calculate()}
+function calculate(){
+  const p1=parseFloat(document.getElementById('price1').value)||0,w1=parseFloat(document.getElementById('weight1').value)||0,kg1=(p1>0&&w1>0)?(p1/w1)*1000:0,r1=kg1>0?Math.round(kg1*100)/100:0;
+  document.getElementById('res1').textContent=r1>0?r1+' ₽':'0 ₽';
+  const p2=parseFloat(document.getElementById('price2').value)||0,w2=parseFloat(document.getElementById('weight2').value)||0,kg2=(p2>0&&w2>0)?(p2/w2)*1000:0,r2=kg2>0?Math.round(kg2*100)/100:0;
+  document.getElementById('res2').textContent=r2>0?r2+' ₽':'0 ₽';
+  const m1=document.getElementById('mini1'),m2=document.getElementById('mini2');
+  if(isCompare&&r2>0){m1.textContent='Товар 2: '+r2+' ₽/кг';m1.style.display='inline-block'}else{m1.style.display='none'}
+  if(isCompare&&r1>0){m2.textContent='Товар 1: '+r1+' ₽/кг';m2.style.display='inline-block'}else{m2.style.display='none'}
+  const c1=document.getElementById('card1'),c2=document.getElementById('card2');
+  c1.classList.remove('winner');c2.classList.remove('winner');
+  if(isCompare&&kg1>0&&kg2>0&&kg1!==kg2){if(kg1<kg2)c1.classList.add('winner');else c2.classList.add('winner')}
+}
+function clearAll(){new Array('price1','weight1','price2','weight2').forEach(id=>document.getElementById(id).value='');calculate()}
+renderPresets();
+</script>
+</body>
+</html>
